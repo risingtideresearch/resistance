@@ -307,6 +307,30 @@ Run the suite with `npm test` (or individually, e.g. `npm run test:holtrop`).
 - **Not modelled:** wave resistance / shape diagnostics, appendage drag, air/windage, added resistance in
   waves, dynamic trim devices.
 
+---
+
+## Development
+
+```bash
+npm install
+npm test        # tsx over test/*.ts
+npm run build   # tsup → dist (ESM + CJS + .d.ts)
+npm run typecheck
+npm run lint
 ```
 
-```
+### Working against a local checkout
+
+Consumers resolve the built `dist/` (via the `exports` map), so after editing the source you must rebuild
+before a consumer sees the change — keep `npx tsup --watch` running during a co-development session. To
+point an app at this checkout instead of the pinned git version:
+
+- **`npm link`** — in this checkout run `npm link`, then in the app `npm link resistance`. Undo with
+  `npm unlink resistance && npm install`.
+- **`file:` dependency** — set `"resistance": "file:../resistance"` in the app's `package.json` (don't
+  commit it) and `npm install`. Revert the line to restore the git pin.
+
+### Releasing
+
+Bump `version`, commit, then `git tag vX.Y.Z && git push --tags`. Consumers bump their
+`github:risingtideresearch/resistance#vX.Y.Z` pin and reinstall.
